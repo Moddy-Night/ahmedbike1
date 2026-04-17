@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#050810">
+    <title>AHMED BIKE | Precision V9.0</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icons/icon.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        carbon: { 900:'#102A43', 950:'#050810' },
+                        neon: { blue:'#00C8FF', green:'#00E676', red:'#FF5252', orange:'#FF9100' }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link rel="stylesheet" href="css/app.css">
+    <script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+    <div id="loading" class="loading-screen">
+        <i class="fa-solid fa-bicycle text-neon-blue text-5xl animate-bounce mb-4"></i>
+        <div class="text-2xl font-black">AHMED BIKE</div>
+        <div class="mt-4 w-6 h-6 border-2 border-neon-blue border-t-transparent rounded-full animate-spin"></div>
+    </div>
+
+    <!-- Auth -->
+    <div id="auth-screen" class="hidden fixed inset-0 bg-[#050810] z-[1000] flex flex-col items-center justify-center p-6 text-center">
+        <i class="fa-solid fa-bicycle text-neon-blue text-6xl mb-6"></i>
+        <h1 class="text-3xl font-black mb-1">AHMED <span class="text-neon-blue">BIKE</span></h1>
+        <p class="text-gray-500 text-[10px] tracking-widest mb-10 uppercase">System V9.0 🇩🇿</p>
+        
+        <div class="flex gap-4 mb-6 w-full max-w-xs justify-center border-b border-gray-800 pb-2">
+            <button onclick="toggleAuthMode('login')" id="tab-login" class="text-neon-blue font-bold text-sm px-2 pb-1 border-b-2 border-neon-blue">دخول</button>
+            <button onclick="toggleAuthMode('signup')" id="tab-signup" class="text-gray-500 font-bold text-sm px-2 pb-1 border-b-2 border-transparent">إنشاء حساب</button>
+        </div>
+
+        <div class="w-full max-w-xs space-y-4">
+            <input type="email" id="email" placeholder="البريد الإلكتروني" class="w-full h-14 bg-gray-900 border border-gray-800 rounded-2xl px-5 text-sm outline-none focus:border-neon-blue">
+            <input type="password" id="password" placeholder="كلمة المرور" class="w-full h-14 bg-gray-900 border border-gray-800 rounded-2xl px-5 text-sm outline-none focus:border-neon-blue">
+            <button id="auth-btn" onclick="authAction('login')" class="w-full h-15 bg-neon-blue text-white font-black rounded-2xl py-4 flex items-center justify-center">دخول الإدارة</button>
+            <button onclick="forgotPassword()" class="text-[10px] text-gray-500 mt-2 hover:text-neon-blue py-2 w-full">هل نسيت كلمة المرور؟ (إعادة تعيين)</button>
+            <div id="auth-error" class="text-neon-red text-[10px] text-center pt-2"></div>
+        </div>
+    </div>
+
+    <div id="app-container" class="hidden flex flex-col h-screen overflow-hidden">
+        <header class="h-14 border-b border-gray-800/60 flex items-center justify-between px-4 bg-black/40 backdrop-blur-xl z-[100]">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-bicycle text-neon-blue"></i>
+                <span class="font-black text-lg">AHMED <span class="text-neon-blue">BIKE</span></span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="tab('settings')" class="text-gray-500"><i class="fa-solid fa-cog"></i></button>
+                <div id="sync-icon" class="w-2 h-2 rounded-full bg-neon-green shadow-glow"></div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto custom-scroll p-4 pb-28 relative">
+            <div id="dashboard" class="tab-page"></div>
+            <div id="reports" class="tab-page"></div>
+            <div id="pos" class="tab-page"></div>
+            <div id="inventory" class="tab-page"></div>
+            <div id="workshop" class="tab-page"></div>
+            <div id="customers" class="tab-page"></div>
+            <div id="archive" class="tab-page"></div>
+            <div id="settings" class="tab-page"></div>
+        </main>
+
+        <nav class="h-16 border-t border-gray-800/40 flex justify-around items-center bg-black/90 backdrop-blur-2xl z-[150]">
+            <button onclick="tab('dashboard')" class="nav-item flex flex-col items-center active" data-t="dashboard"><i class="fa-solid fa-house-chimney text-gray-600"></i><span class="text-[8px] mt-1 font-bold">الرئيسية</span></button>
+            <button onclick="tab('pos')" class="nav-item flex flex-col items-center" data-t="pos"><i class="fa-solid fa-cart-shopping text-gray-600"></i><span class="text-[8px] mt-1 font-bold">البيع</span></button>
+            <button onclick="tab('workshop')" class="nav-item flex flex-col items-center" data-t="workshop"><i class="fa-solid fa-wrench text-gray-600"></i><span class="text-[8px] mt-1 font-bold">الورشة</span></button>
+            <button onclick="tab('inventory')" class="nav-item flex flex-col items-center" data-t="inventory"><i class="fa-solid fa-boxes-stacked text-gray-600"></i><span class="text-[8px] mt-1 font-bold">المخزن</span></button>
+            <button onclick="tab('reports')" class="nav-item flex flex-col items-center" data-t="reports"><i class="fa-solid fa-chart-pie text-gray-600"></i><span class="text-[8px] mt-1 font-bold">التقارير</span></button>
+        </nav>
+        
+        <!-- Cart Fab -->
+        <button id="cart-fab" onclick="openCart()" class="hidden fixed bottom-20 left-4 w-16 h-16 bg-neon-blue text-white rounded-2xl shadow-xl z-[160] flex items-center justify-center transition-all"><i class="fa-solid fa-basket-shopping text-xl"></i><span id="cart-q" class="absolute -top-1 -right-1 bg-neon-red text-[9px] w-6 h-6 rounded-full flex items-center justify-center font-black border-2 border-black">0</span></button>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-bg" style="z-index: 9999 !important;" class="hidden fixed inset-0 bg-black/95 backdrop-blur-md flex items-center justify-center p-6">
+        <div id="modal-box" class="bg-gray-950 border border-gray-800 w-full rounded-[2.5rem] p-7 max-h-[95vh] overflow-y-auto custom-scroll shadow-2xl animate-pageIn"></div>
+    </div>
+    
+    <div id="cart-box" style="z-index: 8888 !important;" class="hidden fixed inset-0 bg-black/95 backdrop-blur-md flex flex-col justify-end">
+        <div id="cart-box-inner" class="bg-gray-950 rounded-t-[3.5rem] p-8 max-h-[92vh] flex flex-col border-t border-gray-800 shadow-2xl transition-all duration-300"></div>
+    </div>
+
+</body>
+</html>
